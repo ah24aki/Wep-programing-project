@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giriş Yap - İKÖM AI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html">Ana Sayfa</a></li>
+      <li><a href="register.html">Kayıt Ol</a></li>
+      <li><a href="kelimeler.html">Kelimeler</a></li>
+      <li><a href="contact.html">İletişim</a></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <header>
+      <div class="logo-container">
+        <i class="fas fa-sign-in-alt logo-icon"></i>
+        <h1>Giriş Yap</h1>
+      </div>
+    </header>
+
+    <section class="auth-section">
+      <h2>Hesabınıza giriş yapın</h2>
+      
+      <form class="login-form auth-form">
+        <div class="input-group">
+          <i class="fas fa-user icon"></i>
+          <input type="text" id="username" placeholder="Kullanıcı Adı" required>
+        </div>
+
+        <div class="input-group">
+          <i class="fas fa-lock icon"></i>
+          <input type="password" id="password" placeholder="Şifre" required>
+        </div>
+
+        <button type="submit" class="cta-button">Giriş Yap</button>
+        
+        <p class="form-footer">
+          Hesabınız yok mu? <a href="register.html">Kayıt Ol</a>
+        </p>
+      </form>
+      <p id="message"></p>
+    </section>
+  </div>
+  
+  <footer class="footer">
+    <p>© 2025 İKÖM AI | Giriş yap ve öğrenmeye başla.</p>
+  </footer>
+
+  <!-- ... mevcut head ve navbar ... -->
+<script>
+  document.querySelector('.login-form').addEventListener('submit', async function(event) {
+    event.preventDefault();
+
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    const messageElement = document.getElementById('message');
+
+    try {
+      const res = await fetch("http://localhost:3000/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (data.success) {
+        // localStorage kayıtları
+        localStorage.setItem("username", username);
+        localStorage.setItem("currentLevel", data.currentLevel);
+        messageElement.textContent = "✅ Giriş başarılı! Kelimeler sayfasına yönlendiriliyorsunuz...";
+        setTimeout(() => window.location.href = "kelimeler.html", 1500);
+      } else {
+        messageElement.textContent = "❌ " + data.message;
+      }
+    } catch (err) {
+      messageElement.textContent = "❌ Sunucuya bağlanılamadı.";
+    }
+  });
+</script>
+</body>
+</html>

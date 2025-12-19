@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelimeler - İKÖM AI</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .word-card { border: 2px solid #3498db; padding: 20px; margin-bottom: 15px; background: #f9f9f9; text-align: center; }
+    .controls { margin-top: 15px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .controls button { background: #3498db; color: #fff; border: none; padding: 10px 16px; font-size: 1rem; font-weight: bold; border-radius: 6px; cursor: pointer; }
+    .controls button.save-btn { background: #2ecc71; }
+    .controls button.restart-btn { background: #f1c40f; color: #2d2d2d; }
+    .controls button:disabled { background: #ccc; cursor: not-allowed; }
+    .progress-area { margin-top: 20px; text-align: center; }
+    progress { width: 100%; height: 20px; border-radius: 10px; }
+    #progressText { margin-top: 8px; font-weight: bold; }
+    #quizBtn { margin-top: 15px; display:none; background:#8e44ad; color:#fff; padding:10px 20px; border:none; border-radius:6px; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html">Ana Sayfa</a></li>
+      <li><a href="register.html">Kayıt Ol</a></li>
+      <li><a href="kelimeler.html">Kelimeler</a></li>
+      <li><a href="profil.html">Profil</a></li>
+    </ul>
+  </nav>
+
+  <h1>📚 Kelimeler</h1>
+  <div id="wordsContainer">Yükleniyor...</div>
+
+  <div class="controls">
+    <button onclick="prevWord()">⬅️ Önceki</button>
+    <button id="nextBtn" onclick="nextWord()">➡️ Sonraki</button>
+    <button class="restart-btn" onclick="restart()">🔄 Yeniden Başla</button>
+    <button onclick="speak()">🔊 Seslendir</button>
+    <button class="save-btn" onclick="markEzber()">✅ Ezber</button>
+    <button id="quizBtn" onclick="goToQuiz()">🎯 Sınava Başla</button>
+  </div>
+
+  <div class="progress-area">
+    <progress id="progressBar" value="0" max="100"></progress>
+    <div id="progressText">0% tamamlandı (0/0)</div>
+  </div>
+
+  <script>
+    let words = [];
+    let currentIndex = 0;
+    let ezberWords = {};
+    let currentLevel = parseInt(localStorage.getItem("currentLevel")) || 1;
+    let levelWords = [];
+
+    async function loadWords() {
+      try {
+        const res = await fetch("http://localhost:3000/words");
+        words = await res.json();
+
+        // 🔹 كل مستوى يحتوي على 10 كلمات
+        const startIndex = (currentLevel - 1) * 10;
+        const endIndex = startIndex + 10;
+        levelWords = words.slice(startIndex, endIndex);
+
+        if (levelWords.length === 0) {
+          document.getElementById("wordsContainer").innerHTML = "<p>Henüz kelime eklenmedi.</p>";
+          return;
+        }
+
+        currentIndex = 0;
+        showWord(currentIndex);
+        updateProgress();
+      } catch (err) {
+        document.getElementById("wordsContainer").innerHTML = "❌ Sunucuya bağlanılamadı.";
+      }
+    }
+
+    function showWord(index) {
+      const word = levelWords[index];
+      const container = document.getElementById("wordsContainer");
+      container.innerHTML = `
+        <div class="word-card">
+          <h3>${word.word}</h3>
+          <p><strong>Türkçe:</strong> ${word.translation_tr || "-"}</p>
+          <p><strong>Arapça:</strong> ${word.translation_ar || "-"}</p>
+          <p><strong>Cümle:</strong> ${word.sentence || "-"}</p>
+          <p><strong>Tür:</strong> ${word.type || "-"}</p>
+          <p><strong>Seviye:</strong> ${word.level || "-"}</p>
+          <img src="images/${word.word}.jpg" alt="${word.word}" class="word-img">
+        </div>
+      `;
+      document.getElementById("nextBtn").disabled = !ezberWords[word.id];
+    }
+
+    function nextWord() {
+      if (currentIndex < levelWords.length - 1) {
+        currentIndex++;
+        showWord(currentIndex);
+        updateProgress();
+      } else {
+        // 🔹 بعد آخر كلمة، الانتقال للاختبار
+        window.location.href = "quiz.html";
+      }
+    }
+
+    function prevWord() {
+      if (currentIndex > 0) {
+        currentIndex--;
+        showWord(currentIndex);
+        updateProgress();
+      }
+    }
+
+    function restart() {
+      currentIndex = 0;
+      showWord(currentIndex);
+      updateProgress();
+    }
+
+    function speak() {
+      const word = levelWords[currentIndex];
+      let textToSpeak = word.sentence || word.word;
+      const utterance = new SpeechSynthesisUtterance(textToSpeak);
+      utterance.lang = "en-US";
+      speechSynthesis.speak(utterance);
+    }
+
+    function markEzber() {
+      const word = levelWords[currentIndex];
+      ezberWords[word.id] = true;
+      updateProgress();
+      const memorized = Object.keys(ezberWords).map(id => levelWords.find(w => w.id == id)?.word).filter(Boolean);
+      localStorage.setItem("memorized", JSON.stringify(memorized));
+      document.getElementById("nextBtn").disabled = false;
+    }
+
+    function updateProgress() {
+      const total = levelWords.length;
+      const ezberCount = Object.keys(ezberWords).length;
+      const percent = total > 0 ? Math.round((ezberCount / total) * 100) : 0;
+      document.getElementById("progressBar").value = percent;
+      document.getElementById("progressText").innerText = `${percent}% tamamlandı (${ezberCount}/${total})`;
+      document.getElementById("quizBtn").style.display = ezberCount >= total ? "block" : "none";
+    }
+
+    function goToQuiz() {
+      document.querySelector(".save-btn").disabled = true;
+      document.getElementById("nextBtn").disabled = true;
+      window.location.href = "quiz.html";
+    }
+
+    loadWords();
+  </script>
+</body>
+</html>

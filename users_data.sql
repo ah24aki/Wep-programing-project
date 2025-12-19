@@ -1,0 +1,12 @@
+PRAGMA foreign_keys=OFF;
+BEGIN TRANSACTION;
+CREATE TABLE users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT UNIQUE,
+  email TEXT UNIQUE,
+  password TEXT,
+  currentLevel INTEGER DEFAULT 1,
+  finalPassed INTEGER DEFAULT 0
+);
+INSERT INTO users VALUES(1,'ALI AHMED','smartBoy2024@gmail.com','$2b$10$QEX6YKgHvFa.2nNzicvE8eu8agREMlX4jTol1.54tIf6rHydpFbiy',1,0);
+COMMIT;

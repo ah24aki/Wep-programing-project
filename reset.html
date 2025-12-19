@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Şifre Sıfırlama - İKÖM AI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="logo-container">
+        <i class="fas fa-key"></i>
+        <h1>Şifre Sıfırlama</h1>
+      </div>
+    </header>
+
+    <section class="auth-section">
+      <h2>E-posta adresinizi girin</h2>
+      
+      <form class="reset-form auth-form">
+        <div class="input-group">
+          <i class="fas fa-envelope"></i>
+          <input type="email" id="resetEmail" placeholder="E-posta Adresi" required>
+        </div>
+
+        <button type="submit" class="cta-button">Sıfırlama Linki Gönder</button>
+      </form>
+
+      <p class="form-footer">
+        <a href="login.html">Giriş Sayfasına Dön</a>
+      </p>
+    </section>
+  </div>
+
+  <footer class="footer">
+    <p>© 2025 İKÖM AI | Şifre sıfırlama sayfası</p>
+  </footer>
+
+  <script>
+    document.querySelector('.reset-form').addEventListener('submit', function(event) {
+      event.preventDefault();
+      const email = document.getElementById('resetEmail').value;
+      alert("Şifre sıfırlama linki " + email + " adresine gönderildi!");
+      // هنا ممكن تضيف منطق حقيقي لإرسال بريد عبر الخادم
+    });
+  </script>
+
+</body>
+</html>

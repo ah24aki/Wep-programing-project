@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İletişim - İKÖM AI</title>
+    <link rel="stylesheet" href="style.css"> 
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <ul>
+            <li><a href="index.html">Ana Sayfa</a></li>
+            <li><a href="about.html">Hakkımızda</a></li>
+            <li><a href="kelimeler.html">Kelimeler</a></li>
+            <li><a href="contact.html">İletişim</a></li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        <header>
+            <div class="logo-container">
+                <i class="fas fa-envelope logo-icon"></i>
+                <h1>Bize Ulaşın</h1>
+            </div>
+        </header>
+
+        <section class="auth-section" style="background-color: var(--clr-white); padding: 20px;">
+            <p style="color: var(--clr-dark-text); margin-bottom: 20px;">
+                Geri bildirimleriniz ve önerileriniz bizim için çok değerli. Lütfen formu doldurarak bize ulaşın.
+            </p>
+            
+            <form id="contactForm" class="auth-form">
+                
+                <div class="input-group">
+                    <i class="fas fa-user icon"></i>
+                    <input type="text" id="contactName" placeholder="Adınız Soyadınız" required>
+                </div>
+
+                <div class="input-group">
+                    <i class="fas fa-envelope icon"></i>
+                    <input type="email" id="contactEmail" placeholder="E-posta Adresiniz" required>
+                </div>
+                
+                <textarea id="contactMessage" rows="5" placeholder="Mesajınız..." required style="width: 95%; padding: 10px; border-radius: 8px; border: 2px solid #ddd; resize: vertical; font-family: var(--ff-body);"></textarea>
+
+                <button type="submit" class="cta-button">Mesajı Gönder</button>
+                
+                <p id="message" class="message"></p>
+            </form>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <p>© 2025 İKÖM AI | İletişim her şeydir.</p>
+    </footer>
+
+    <script>
+        document.getElementById('contactForm').addEventListener('submit', function(event) {
+            event.preventDefault(); 
+            
+            const messageEl = document.getElementById('message');
+            
+          
+            messageEl.classList.remove('error');
+            messageEl.classList.add('success');
+            messageEl.textContent = '✅ Mesajınız başarıyla iletilmiştir. Teşekkür ederiz!';
+            messageEl.style.display = 'block';
+            
+       
+            document.getElementById('contactForm').reset();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz - İKÖM AI</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .quiz-options { margin-top: 1rem; }
+    .option-btn {
+      display:block; width:100%; margin:0.5rem 0; padding:0.8rem;
+      border:none; border-radius:6px; font-size:1rem; cursor:pointer; background:#eee;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .option-btn:hover { background:#ddd; transform:scale(1.02); }
+    .option-btn.correct { background:#2ecc71; color:#fff; }
+    .option-btn.wrong { background:#e74c3c; color:#fff; }
+    .quiz-result { text-align:center; margin-top:2rem; }
+    .score-text { font-size:1.2rem; font-weight:600; margin-top:1rem; }
+    .result-buttons { margin-top:1.5rem; display:flex; justify-content:center; gap:1rem; }
+    #nextBtn {
+      background:#3498db; color:#fff; border:none; padding:10px 16px;
+      font-size:1rem; font-weight:bold; border-radius:6px; cursor:pointer; margin-top:1rem;
+    }
+    #nextBtn:hover { background:#2980b9; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html">Ana Sayfa</a></li>
+      <li><a href="kelimeler.html">Kelimeler</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <h1 id="quizTitle">Quiz Zamanı 🎯</h1>
+
+    <div id="quizArea">
+      <h2 id="question"></h2>
+      <div id="options" class="quiz-options"></div>
+      <div class="quiz-controls">
+        <button id="nextBtn" style="display:none;">Sonraki ➡</button>
+      </div>
+    </div>
+
+    <div id="resultArea" style="display:none;" class="quiz-result">
+      <h2>✅ Test Bitti!</h2>
+      <p id="scoreText" class="score-text"></p>
+      <div class="result-buttons"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>© 2025 İKÖM AI | Bilgini test et.</p>
+  </footer>
+
+  <script>
+    const currentLevel = parseInt(localStorage.getItem("currentLevel")) || 1;
+    document.getElementById("quizTitle").textContent = `Quiz Zamanı 🎯 - Level ${currentLevel}`;
+
+    async function loadQuiz() {
+      try {
+        const res = await fetch("http://localhost:3000/words");
+        const allWords = await res.json();
+
+        // 🔹 كل مستوى يحتوي على 10 كلمات
+        const startIndex = (currentLevel - 1) * 10;
+        const endIndex = startIndex + 10;
+        const levelItems = allWords.slice(startIndex, endIndex);
+
+        if (levelItems.length < 10) {
+          document.querySelector(".container").innerHTML = `
+            <h2 style="color: var(--clr-gold)">⚠ Henüz yeterli kelime yok!</h2>
+            <p>Bu seviyeye girmek için 10 kelime gerekli. Şu anda ${levelItems.length} kelimen var.</p>
+            <a href="kelimeler.html"><button class="cta-button quiz-btn">📖 Kelime Listesine Git</button></a>
+          `;
+          return;
+        }
+
+        startQuiz(levelItems, allWords);
+      } catch (e) {
+        document.querySelector(".container").innerHTML = `
+          <h2 style="color:red">❌ Sunucuya bağlanılamadı.</h2>
+          <p>Lütfen sunucuyu çalıştır ve tekrar dene.</p>
+        `;
+      }
+    }
+
+    function startQuiz(levelItems, allWords) {
+      let current = 0;
+      let score = 0;
+
+      const questionEl = document.getElementById("question");
+      const optionsEl = document.getElementById("options");
+      const nextBtn = document.getElementById("nextBtn");
+      const resultArea = document.getElementById("resultArea");
+      const scoreText = document.getElementById("scoreText");
+      const resultButtons = document.querySelector(".result-buttons");
+
+      let optionButtons = [];
+
+      function loadQuestion() {
+        const q = levelItems[current];
+        const correctEN = q.word;
+
+        questionEl.textContent = `"${q.translation_tr || q.translation_ar}" kelimesinin İngilizcesi nedir?`;
+        optionsEl.innerHTML = "";
+        optionButtons = [];
+
+        const wrongs = allWords
+          .map(w => w.word)
+          .filter(t => t !== correctEN)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 3);
+
+        const options = [...wrongs, correctEN].sort(() => Math.random() - 0.5);
+
+        options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.textContent = opt;
+          btn.className = "option-btn";
+          btn.onclick = () => checkAnswer(opt === correctEN, btn, correctEN);
+          optionsEl.appendChild(btn);
+          optionButtons.push(btn);
+        });
+      }
+
+      function checkAnswer(isCorrect, clicked, correct) {
+        optionButtons.forEach(b => { b.disabled = true; b.style.opacity = 0.8; });
+        if (isCorrect) {
+          score++;
+          clicked.classList.add("correct");
+        } else {
+          clicked.classList.add("wrong");
+          const correctBtn = optionButtons.find(b => b.textContent === correct);
+          if (correctBtn) correctBtn.classList.add("correct");
+        }
+        nextBtn.style.display = "inline-block";
+      }
+
+      nextBtn.onclick = () => {
+        current++;
+        if (current < levelItems.length) {
+          nextBtn.style.display = "none";
+          loadQuestion();
+        } else {
+          showResult();
+        }
+      };
+
+      async function updateLevel(newLevel) {
+        const username = localStorage.getItem("username");
+        try {
+          await fetch("http://localhost:3000/updateLevel", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, newLevel })
+          });
+          localStorage.setItem("currentLevel", newLevel);
+        } catch (err) {
+          console.error("Seviye güncellenemedi:", err);
+        }
+      }
+
+      function showResult() {
+        resultArea.style.display = "block";
+        const passRate = 0.6; // %60 başarı
+        if (score >= Math.ceil(levelItems.length * passRate)) {
+          const nextLevel = currentLevel + 1;
+          const totalLevels = Math.ceil(allWords.length / 10); // 🔹 الآن يحسب على أساس 10
+          if (nextLevel > totalLevels) {
+            scoreText.textContent = `🎉 Tebrikler! Tüm seviyeleri tamamladın. Final sınavına geçiyorsun.`;
+            const finalBtn = document.createElement("button");
+            finalBtn.textContent = "📚 Final Quiz";
+            finalBtn.onclick = () => window.location.href = "final_quiz.html";
+            resultButtons.appendChild(finalBtn);
+          } else {
+            scoreText.textContent = `🎉 Başarılı! Sonraki seviyeye geçebilirsin.`;
+            updateLevel(nextLevel);
+            const nextBtn = document.createElement("button");
+            nextBtn.textContent = `➡ Seviye ${nextLevel}`;
+            nextBtn.onclick = () => window.location.href = "kelimeler.html";
+            resultButtons.appendChild(nextBtn);
+          }
+        } else {
+          scoreText.textContent = `💡 Başarısız! Seviye ${currentLevel} tekrar denemelisin.`;
+          updateLevel(currentLevel);
+          const retryBtn = document.createElement("button");
+          retryBtn.textContent = "🔄 Tekrar Dene";
+          retryBtn.onclick = () => window.location.href = "kelimeler.html";
+          resultButtons.appendChild(retryBtn);
+        }
+      }
+
+      loadQuestion();
+    }
+
+    loadQuiz();
+  </script>
+</body>
+</html>

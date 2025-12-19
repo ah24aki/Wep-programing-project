@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil - İKÖM AI</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .profile-card {
+      border: 2px solid #3498db; padding: 20px; border-radius: 10px;
+      background: #f9f9f9; max-width: 400px; margin: auto; text-align: center;
+    }
+    .profile-card h2 { color: #2c3e50; }
+    .status { margin-top: 10px; font-weight: bold; }
+    .passed { color: #2ecc71; }
+    .failed { color: #e74c3c; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html">Ana Sayfa</a></li>
+      <li><a href="kelimeler.html">Kelimeler</a></li>
+      <li><a href="quiz.html">Quiz</a></li>
+      <li><a href="final_quiz.html">Final Quiz</a></li>
+    </ul>
+  </nav>
+
+  <h1>👤 Profil</h1>
+  <div id="profileContainer" class="profile-card">Yükleniyor...</div>
+
+ <script>
+  async function loadProfile() {
+    const username = localStorage.getItem("username");
+    if (!username) {
+      document.getElementById("profileContainer").innerHTML = "<p>❌ Giriş yapmadınız.</p>";
+      return;
+    }
+    try {
+      const res = await fetch("http://localhost:3000/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        document.getElementById("profileContainer").innerHTML = "<p>❌ Kullanıcı bulunamadı.</p>";
+        return;
+      }
+      const statusText = data.finalPassed == 1
+        ? "<span class='passed'>✅ Final sınavını geçti</span>"
+        : "<span class='failed'>❌ Final sınavını geçemedi</span>";
+      document.getElementById("profileContainer").innerHTML = `
+        <h2>${data.username}</h2>
+        <p>📈 Mevcut Seviye: <strong>${data.currentLevel}</strong></p>
+        <p class="status">${statusText}</p>
+      `;
+    } catch (err) {
+      document.getElementById("profileContainer").innerHTML = "<p>❌ Sunucuya bağlanılamadı.</p>";
+    }
+  }
+  loadProfile();
+</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kayıt Ol - İKÖM AI</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+    
+  <nav class="navbar">
+    <ul>
+      <li><a href="index.html">Ana Sayfa</a></li>
+      <li><a href="about.html">Hakkımızda</a></li>
+      <li><a href="kelimeler.html">Kelimeler</a></li>
+      <li><a href="contact.html">İletişim</a></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <header>
+      <div class="logo-container">
+        <i class="fas fa-user-plus logo-icon"></i>
+        <h1>Yeni Hesap Oluştur</h1>
+      </div>
+    </header>
+
+    <section class="auth-section">
+      <h2>Hemen Kayıt Ol</h2>
+      
+      <form class="register-form auth-form">
+        <div class="input-group">
+          <i class="fas fa-signature icon"></i>
+          <input type="text" id="name" placeholder="Kullanıcı Adı" required>
+        </div>
+
+        <div class="input-group">
+          <i class="fas fa-envelope icon"></i>
+          <input type="email" id="email" placeholder="E-posta Adresi" required>
+        </div>
+
+        <div class="input-group">
+          <i class="fas fa-lock icon"></i>
+          <input type="password" id="password" placeholder="Şifre (Min. 6 Karakter)" required minlength="6">
+          <button type="button" onclick="togglePassword('password')">👁</button>
+        </div>
+        
+        <div class="input-group">
+          <i class="fas fa-lock icon"></i>
+          <input type="password" id="confirm-password" placeholder="Şifre Tekrar" required>
+          <button type="button" onclick="togglePassword('confirm-password')">👁</button>
+        </div>
+
+        <button type="submit" class="cta-button">Profil Oluştur</button>
+        
+        <p class="form-footer">
+          Zaten hesabın var mı? <a href="login.html">Giriş Yap</a>
+        </p>
+      </form>
+      <p id="message"></p>
+    </section>
+  </div>
+  
+  <footer class="footer">
+    <p>© 2025 İKÖM AI | Kayıt ol, öğrenmeye başla.</p>
+  </footer>
+
+  <script>
+    // ✅ Şifreyi göster/gizle fonksiyonu
+    function togglePassword(id){
+      const input = document.getElementById(id);
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+
+    document.querySelector('.register-form').addEventListener('submit', async function(event) {
+      event.preventDefault(); 
+
+      const nameInput = document.getElementById('name').value;
+      const emailInput = document.getElementById('email').value;
+      const passwordInput = document.getElementById('password').value;
+      const confirmPasswordInput = document.getElementById('confirm-password').value;
+      const messageElement = document.getElementById('message');
+
+      if (passwordInput !== confirmPasswordInput) {
+        messageElement.textContent = '❌ Şifreler eşleşmiyor.';
+        return;
+      }
+
+      // Şifre gücü kontrolü
+      const strongPassword = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{6,}$/;
+      if (!strongPassword.test(passwordInput)) {
+        messageElement.textContent = '❌ Şifre en az 6 karakter olmalı ve harf + rakam içermeli.';
+        return;
+      }
+
+      try {
+        // ✅ إرسال البيانات إلى الخادم (Node.js API)
+        const res = await fetch("http://localhost:3000/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: nameInput, email: emailInput, password: passwordInput })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          messageElement.textContent = "✅ Kayıt başarılı! Giriş sayfasına yönlendiriliyorsunuz...";
+          setTimeout(() => window.location.href = "login.html", 1500);
+        } else {
+          messageElement.textContent = "❌ " + data.error;
+        }
+      } catch (err) {
+        messageElement.textContent = "❌ Sunucuya bağlanılamadı.";
+      }
+    });
+  </script>
+</body>
+</html>
